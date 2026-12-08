@@ -24,6 +24,52 @@ function out(int $code, array $data): void
     exit;
 }
 
+/** не больше 6 обращений за 10 минут с одного IP (заявки и проверки почты) */
+function rateLimit(): void
+{
+    $ip = $_SERVER['REMOTE_ADDR'] ?? '0';
+    $dir = __DIR__ . '/data';
+    if (!((is_dir($dir) || @mkdir($dir, 0700)) && is_writable($dir))) {
+        return;
+    }
+    $file = $dir . '/rl-' . hash('sha256', $ip . 'btc') . '.json';
+    $now = time();
+    $hits = is_file($file) ? (json_decode((string)@file_get_contents($file), true) ?: []) : [];
+    $hits = array_values(array_filter($hits, static fn($t) => is_int($t) && $t > $now - 600));
+    if (count($hits) >= 6) {
+        out(429, ['ok' => false, 'error' => 'rate']);
+    }
+    $hits[] = $now;
+    @file_put_contents($file, json_encode($hits), LOCK_EX);
+}
+
+/** PHPMailer с настройками SMTP из config.php */
+function makeMailer(array $config): PHPMailer
+{
+    require_once __DIR__ . '/lib/Exception.php';
+    require_once __DIR__ . '/lib/PHPMailer.php';
+    require_once __DIR__ . '/lib/SMTP.php';
+    $mail = new PHPMailer(true);
+    $mail->isSMTP();
+    $mail->Host = $config['smtp_host'] ?? 'smtp.gmail.com';
+    $mail->Port = (int)($config['smtp_port'] ?? 465);
+    $secure = $config['smtp_secure'] ?? ($mail->Port === 587 ? 'tls' : 'ssl');
+    if ($secure === 'tls') {
+        $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+    } elseif ($secure === 'ssl') {
+        $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
+    } else {
+        $mail->SMTPSecure = '';
+        $mail->SMTPAutoTLS = false; // только для локальной проверки
+    }
+    $mail->SMTPAuth = true;
+    $mail->Username = $config['smtp_user'];
+    $mail->Password = str_replace(' ', '', (string)$config['smtp_pass']);
+    $mail->Timeout  = 15;
+    $mail->CharSet  = PHPMailer::CHARSET_UTF8;
+    return $mail;
+}
+
 $configFile = __DIR__ . '/config.php';
 $config = is_file($configFile) ? require $configFile : null;
 $configured = is_array($config) && !empty($config['smtp_pass']) && strpos((string)$config['smtp_pass'], 'XXXX') === false;
@@ -52,7 +98,23 @@ if ($method === 'OPTIONS') {
     exit;
 }
 if ($method === 'GET') {
-    out(200, ['ok' => true, 'php' => PHP_VERSION, 'configured' => $configured]);
+    $status = ['ok' => true, 'php' => PHP_VERSION, 'configured' => $configured];
+    // /form/send.php?check=smtp — входит в Gmail и сразу выходит, письмо не отправляется
+    if ($configured && ($_GET['check'] ?? '') === 'smtp') {
+        rateLimit();
+        $mail = makeMailer($config);
+        try {
+            $mail->smtpConnect();
+            $mail->smtpClose();
+            $status['smtp'] = 'ok';
+        } catch (MailException $e) {
+            $info = strtolower($mail->ErrorInfo . ' ' . $e->getMessage());
+            $status['smtp'] = strpos($info, 'authenticate') !== false ? 'wrong_password'
+                : (strpos($info, 'connect') !== false ? 'no_connection' : 'error');
+            error_log('BulTechComfort form check: ' . $mail->ErrorInfo);
+        }
+    }
+    out(200, $status);
 }
 if ($method !== 'POST') {
     out(405, ['ok' => false, 'error' => 'method']);
@@ -93,25 +155,10 @@ if (!preg_match('/^(?:\+?359|0)?8[789]\d{7}$|^(?:\+?359|0)[2-9]\d{6,8}$/', $digi
     out(422, ['ok' => false, 'error' => 'phone']);
 }
 
-// ---------- ограничение частоты: не больше 6 заявок за 10 минут с одного IP ----------
-$ip = $_SERVER['REMOTE_ADDR'] ?? '0';
-$dir = __DIR__ . '/data';
-if ((is_dir($dir) || @mkdir($dir, 0700)) && is_writable($dir)) {
-    $file = $dir . '/rl-' . hash('sha256', $ip . 'btc') . '.json';
-    $now = time();
-    $hits = is_file($file) ? (json_decode((string)@file_get_contents($file), true) ?: []) : [];
-    $hits = array_values(array_filter($hits, static fn($t) => is_int($t) && $t > $now - 600));
-    if (count($hits) >= 6) {
-        out(429, ['ok' => false, 'error' => 'rate']);
-    }
-    $hits[] = $now;
-    @file_put_contents($file, json_encode($hits), LOCK_EX);
-}
+// ---------- не больше 6 заявок за 10 минут с одного IP ----------
+rateLimit();
 
 // ---------- письмо ----------
-require __DIR__ . '/lib/Exception.php';
-require __DIR__ . '/lib/PHPMailer.php';
-require __DIR__ . '/lib/SMTP.php';
 
 $labels = ['calc' => 'Подбор на климатик', 'cta' => 'Банер „Искате климатик?“', 'kontakti' => 'Контакти (долу на сайта)',
     'uslugi-montazh' => 'Контакти — от „Монтаж“', 'uslugi-profilaktika' => 'Контакти — от „Профилактика“',
@@ -148,26 +195,8 @@ if ($details !== '') {
     $text .= "\n" . $details . "\n";
 }
 
-$mail = new PHPMailer(true);
+$mail = makeMailer($config);
 try {
-    $mail->isSMTP();
-    $mail->Host       = $config['smtp_host'] ?? 'smtp.gmail.com';
-    $mail->Port       = (int)($config['smtp_port'] ?? 465);
-    $secure = $config['smtp_secure'] ?? ($mail->Port === 587 ? 'tls' : 'ssl');
-    if ($secure === 'tls') {
-        $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-    } elseif ($secure === 'ssl') {
-        $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
-    } else {
-        $mail->SMTPSecure = '';
-        $mail->SMTPAutoTLS = false; // только для локальной проверки
-    }
-    $mail->SMTPAuth   = true;
-    $mail->Username   = $config['smtp_user'];
-    $mail->Password   = str_replace(' ', '', (string)$config['smtp_pass']);
-    $mail->Timeout    = 15;
-    $mail->CharSet    = PHPMailer::CHARSET_UTF8;
-
     $mail->setFrom($config['smtp_user'], $config['from_name'] ?? 'Сайт BulTechComfort');
     $mail->addAddress($config['to'] ?? $config['smtp_user']);
     $mail->Subject = $subject . ' — ' . $phone;

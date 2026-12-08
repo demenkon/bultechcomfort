@@ -25,7 +25,8 @@ AddCharset UTF-8 .html .css .js .svg .xml .txt
 
   # служебные файлы не отдаём никому
   RewriteRule (^|/)\.(?!well-known/) - [R=404,L]
-  RewriteRule \.(md|py|sh|log|bak|psd|ai)$ - [R=404,L,NC]
+  RewriteRule \.(md|py|sh|log|bak|psd|ai|zip)$ - [R=404,L,NC]
+  RewriteRule ^(brand|tools|scratch)(/|$) - [R=404,L,NC]
   RewriteRule (^|/)[^/]*-source\.[a-z0-9]+$ - [R=404,L,NC]
 </IfModule>
 

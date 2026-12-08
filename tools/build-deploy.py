@@ -10,6 +10,8 @@
 
 Что делает:
 - копирует только файлы сайта (без исходников фото, заметок, brand/, .claude, .DS_Store, tools/);
+- кладёт в архив form/config.php с паролем Gmail, если он создан (tools/set-gmail-password.py);
+- ставит в sitemap.xml дату сборки;
 - добавляет к CSS и JS версию ?v=ДАТА, чтобы после обновления браузеры брали новые файлы,
   хотя сервер просит кэшировать их на год (.htaccess).
 """
@@ -47,15 +49,20 @@ for f in TOP_FILES:
 
 # assets — всегда; form (PHP-скрипт заявок) — только для хостинга: на GitHub Pages PHP не работает
 DIRS = ['assets'] if STAGING is not None else ['assets', 'form']
-FORM_PRIVATE = {os.path.join(ROOT, 'form', 'config.php')}   # пароль — только на сервере
+# form/config.php (пароль Gmail) — только в архив для хостинга, и только если он создан
+# через tools/set-gmail-password.py; в GitHub его нет (.gitignore)
+FORM_CONFIG = os.path.join(ROOT, 'form', 'config.php')
 for top in DIRS:
   for dp, dns, fns in os.walk(os.path.join(ROOT, top)):
     dns[:] = [d for d in dns if not d.startswith('.') and not (top == 'form' and d == 'data')]
     for fn in fns:
         src = os.path.join(dp, fn)
-        if not keep(src) and not (top == 'form' and fn == '.htaccess'):
+        if src == FORM_CONFIG:
+            if "XXXX" in open(src, encoding='utf-8').read():
+                continue
+        elif not keep(src) and not (top == 'form' and fn == '.htaccess'):
             continue
-        if src in FORM_PRIVATE or (fn.startswith('.') and fn != '.htaccess'):
+        if fn.startswith('.') and fn != '.htaccess':
             continue
         dst = os.path.join(OUT, os.path.relpath(src, ROOT))
         os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -71,6 +78,11 @@ for page in ['index.html', '404.html', 'blagodarim.html', 'assets/css/wire.css']
             missing.append(f'{page}: {rel}')
 if missing:
     sys.exit('нет файлов:\n' + '\n'.join(missing))
+
+# sitemap: дата последнего обновления = дата сборки
+sub_file_pre = os.path.join(OUT, 'sitemap.xml')
+_t = open(sub_file_pre, encoding='utf-8').read()
+open(sub_file_pre, 'w', encoding='utf-8').write(re.sub(r'<lastmod>[^<]*</lastmod>', '<lastmod>' + time.strftime('%Y-%m-%d') + '</lastmod>', _t))
 
 # версии для CSS/JS
 def sub_file(rel, pairs):
@@ -120,5 +132,9 @@ with zipfile.ZipFile(ZIP, 'w', zipfile.ZIP_DEFLATED) as z:
 count = sum(len(f) for _, _, f in os.walk(OUT))
 size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(OUT) for f in fs)
 print(f'готово: {count} файлов, {size/1024/1024:.1f} МБ, версия {V}')
+if os.path.exists(os.path.join(OUT, 'form', 'config.php')):
+    print('пароль Gmail: есть (form/config.php в архиве) — архив никому не пересылайте')
+else:
+    print('пароль Gmail: НЕТ — формы не будут слать письма. Сначала: python3 tools/set-gmail-password.py')
 print(OUT)
 print(ZIP)
