@@ -8,3 +8,7 @@ assets/img/*-source.*
 .claude/
 _site/
 __pycache__/
+
+# настройки формы с паролем — только на сервере
+form/config.php
+form/data/

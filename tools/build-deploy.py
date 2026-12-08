@@ -45,11 +45,17 @@ for f in TOP_FILES:
         sys.exit('нет файла: ' + f)
     shutil.copy2(src, os.path.join(OUT, f))
 
-for dp, dns, fns in os.walk(os.path.join(ROOT, 'assets')):
-    dns[:] = [d for d in dns if not d.startswith('.')]
+# assets — всегда; form (PHP-скрипт заявок) — только для хостинга: на GitHub Pages PHP не работает
+DIRS = ['assets'] if STAGING is not None else ['assets', 'form']
+FORM_PRIVATE = {os.path.join(ROOT, 'form', 'config.php')}   # пароль — только на сервере
+for top in DIRS:
+  for dp, dns, fns in os.walk(os.path.join(ROOT, top)):
+    dns[:] = [d for d in dns if not d.startswith('.') and not (top == 'form' and d == 'data')]
     for fn in fns:
         src = os.path.join(dp, fn)
-        if not keep(src):
+        if not keep(src) and not (top == 'form' and fn == '.htaccess'):
+            continue
+        if src in FORM_PRIVATE or (fn.startswith('.') and fn != '.htaccess'):
             continue
         dst = os.path.join(OUT, os.path.relpath(src, ROOT))
         os.makedirs(os.path.dirname(dst), exist_ok=True)

@@ -455,19 +455,7 @@ $$('form[data-form]').forEach((f) => f.addEventListener('submit', async (e) => {
   const btn = $('button[type="submit"]', f);
   btn.disabled = true;
   try {
-    if (SITE.formEndpoint) {
-      // письмо на почту: понятные поля на болгарском + полный текст заявки
-      const mail = {
-        _subject: `${payload.subject} — ${payload.phone}`, _template: 'table', _captcha: 'false',
-        'Име': payload.name || '—', 'Телефон': payload.phone, 'Услуга': payload.need,
-        'Коментар': payload.comment || '—', 'Заявка (подробно)': payload.text,
-      };
-      const res = await fetch(SITE.formEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(mail) });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || String(data.success) === 'false') throw new Error(data.message || res.status);
-    } else {
-      console.info('[demo] FORM_ENDPOINT не задан, заявка:\n' + payload.text);
-    }
+    await sendLead(payload);
     track('form_submit', { source: payload.source });
     status.textContent = `Благодарим${name ? ', ' + name : ''}! Заявката е изпратена. Ще ви се обадим ${whenText}. Ако е спешно — ${SITE.phone}.`;
     f.classList.add('is-sent');
@@ -482,6 +470,34 @@ $$('input[type="tel"]').forEach((i) => i.addEventListener('input', () => {
     i.setAttribute('aria-invalid', 'false'); $('#' + i.getAttribute('aria-describedby')).hidden = true;
   }
 }));
+
+/* Отправка заявки: свой скрипт → Web3Forms → FormSubmit. Первый, кто ответил «ок», — заявка ушла. */
+const postJSON = async (url, body) => {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 12000);
+  try {
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body), signal: ctrl.signal });
+    const data = await res.json().catch(() => ({}));
+    return res.ok && data.ok !== false && String(data.success) !== 'false';
+  } catch { return false; } finally { clearTimeout(timer); }
+};
+async function sendLead(p) {
+  const F = SITE.forms || {};
+  const fields = { 'Име': p.name || '—', 'Телефон': p.phone, 'Услуга': p.need, 'Коментар': p.comment || '—', 'Заявка (подробно)': p.text };
+  const tries = [];
+  if (F.php) tries.push(() => postJSON(F.php, {
+    subject: p.subject, name: p.name, phone: p.phone, need: p.need, comment: p.comment, text: p.text, source: p.source, website: '',
+  }));
+  if (F.web3formsKey) tries.push(() => postJSON('https://api.web3forms.com/submit', {
+    access_key: F.web3formsKey, subject: `${p.subject} — ${p.phone}`, from_name: 'Сайт BulTechComfort', botcheck: false, ...fields,
+  }));
+  if (F.formsubmit) tries.push(() => postJSON(F.formsubmit, {
+    _subject: `${p.subject} — ${p.phone}`, _template: 'table', _captcha: 'false', ...fields,
+  }));
+  if (!tries.length) { console.info('[demo] адрес для заявок не задан:\n' + p.text); return; }
+  for (const t of tries) if (await t()) return;
+  throw new Error('send failed');
+}
 
 function managerText(p) {
   const lines = [p.subject, `Име: ${p.name || '—'} · Тел.: ${p.phone}`];

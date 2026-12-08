@@ -5,7 +5,12 @@ export const SITE = {
   phone: '+359878787991',
   phoneIntl: '+359878787991',
   viber: '+359878787991',
-  formEndpoint: 'https://formsubmit.co/ajax/bultechcomfort@gmail.com', // заявки приходят на почту (FormSubmit). После активации можно заменить адрес на выданный ими ключ
+  // Куда уходят заявки (все на bultechcomfort@gmail.com). Пробуем по порядку, пока один не примет.
+  forms: {
+    php: 'https://bultechcomfort.eu/form/send.php',                // свой скрипт на хостинге → Gmail
+    web3formsKey: '',                                              // запасной: ключ Web3Forms (пусто = пропускаем)
+    formsubmit: 'https://formsubmit.co/ajax/bultechcomfort@gmail.com', // последний запасной
+  },
   timeZone: 'Europe/Sofia',
   hours: { days: [1, 2, 3, 4, 5], from: 9, to: 18 }, // ПН–ПТ 9:00–18:00
   social: {
