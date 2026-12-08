@@ -402,6 +402,16 @@ input[aria-invalid="true"] { border-color: #c0392b; }
 .form__status { padding: var(--s-4); border-radius: var(--r-sm); background: var(--mist); color: var(--ink); font-weight: 600; }
 .form__status.is-error { background: #fdecea; color: #8a1c14; }
 .lead-form.is-sent > :not(.form__status) { display: none; }
+/* ошибка отправки: причина + прямые контакты под кнопкой «Опитайте отново» */
+.form__status.is-box { display: grid; gap: var(--s-2); padding: var(--s-5); background: #fdf0ee; color: #6e1a12; border: 1px solid #f3c7c0; font-weight: 400; animation: errIn 320ms var(--ease-out); }
+.form__err-title { display: flex; align-items: center; gap: var(--s-2); margin: 0; font-weight: 700; color: #8a1c14; }
+.form__err-title .i { width: 20px; height: 20px; flex: none; }
+.form__err-text { margin: 0; line-height: var(--lh-snug); }
+.form__err-act { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-2); }
+.btn--viber { --btn-bg: #7360f2; --btn-fill: #6150d8; background: var(--btn-bg); color: #fff; }
+@keyframes errIn { from { opacity: 0; transform: translateY(-6px); } }
+@media (max-width: 599px) { .form__err-act .btn { flex: 1 1 100%; } }
+@media (prefers-reduced-motion: reduce) { .form__status.is-box { animation: none; } }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); }
 @media (max-width: 599px) { .row2 { grid-template-columns: 1fr; } }
 

@@ -427,7 +427,7 @@ const NEED_LABEL = {
 $$('form[data-form]').forEach((f) => f.addEventListener('submit', async (e) => {
   e.preventDefault();
   const status = $('.form__status', f);
-  status.classList.remove('is-error'); status.textContent = '';
+  clearFormError(f, $('button[type="submit"]', f));
   const tel = $('input[type="tel"]', f);
   const err = $('#' + tel.getAttribute('aria-describedby'));
   const ok = BG_PHONE.test(normPhone(tel.value));
@@ -457,12 +457,12 @@ $$('form[data-form]').forEach((f) => f.addEventListener('submit', async (e) => {
   try {
     await sendLead(payload);
     track('form_submit', { source: payload.source });
-    status.textContent = `Благодарим${name ? ', ' + name : ''}! Заявката е изпратена. Ще ви се обадим ${whenText}. Ако е спешно — ${SITE.phone}.`;
-    f.classList.add('is-sent');
-  } catch {
-    status.classList.add('is-error');
-    status.textContent = `Нещо се обърка. Обадете ни се директно: ${SITE.phone}`;
-  } finally { btn.disabled = false; }
+    try { sessionStorage.setItem('btc-lead', JSON.stringify({ name, when: whenText })); } catch {}
+    location.href = 'blagodarim.html';
+  } catch (err) {
+    showFormError(f, btn, err && err.reason);
+    btn.disabled = false;
+  }
 }));
 
 $$('input[type="tel"]').forEach((i) => i.addEventListener('input', () => {
@@ -478,8 +478,8 @@ const postJSON = async (url, body) => {
   try {
     const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body), signal: ctrl.signal });
     const data = await res.json().catch(() => ({}));
-    return res.ok && data.ok !== false && String(data.success) !== 'false';
-  } catch { return false; } finally { clearTimeout(timer); }
+    return { ok: res.ok && data.ok !== false && String(data.success) !== 'false', status: res.status, error: data.error };
+  } catch (e) { return { ok: false, status: 0, error: e.name === 'AbortError' ? 'timeout' : 'network' }; } finally { clearTimeout(timer); }
 };
 async function sendLead(p) {
   const F = SITE.forms || {};
@@ -495,8 +495,45 @@ async function sendLead(p) {
     _subject: `${p.subject} — ${p.phone}`, _template: 'table', _captcha: 'false', ...fields,
   }));
   if (!tries.length) { console.info('[demo] адрес для заявок не задан:\n' + p.text); return; }
-  for (const t of tries) if (await t()) return;
-  throw new Error('send failed');
+  const results = [];
+  for (const t of tries) { const r = await t(); if (r.ok) return; results.push(r); }
+  const e = new Error('send failed');
+  e.reason = navigator.onLine === false ? 'offline'
+    : results.some((r) => r.status === 429 || r.error === 'rate') ? 'rate'
+    : results[0] && results[0].error === 'timeout' ? 'timeout'
+    : 'server';
+  throw e;
+}
+
+/* Ошибка отправки: кнопка → «Опитайте отново», под ней — причина и прямые контакты */
+const FORM_ERR = {
+  offline: 'Изглежда няма връзка с интернет. Проверете връзката и опитайте отново.',
+  rate: 'Изпратихте няколко заявки за кратко време. Опитайте отново след 10 минути или се свържете с нас директно.',
+  timeout: 'Сървърът не отговори навреме. Опитайте отново след минута или се свържете с нас директно.',
+  server: 'Временен проблем от наша страна. Опитайте отново след малко или се свържете с нас директно — ще отговорим веднага.',
+};
+function showFormError(f, btn, reason) {
+  const status = $('.form__status', f);
+  if (!btn.dataset.label) btn.dataset.label = btn.textContent.trim();
+  btn.textContent = 'Опитайте отново';
+  const tel = 'tel:' + SITE.phoneIntl.replace(/[^\d+]/g, '');
+  const viber = 'viber://chat?number=' + encodeURIComponent(SITE.viber);
+  status.classList.add('is-error', 'is-box');
+  status.setAttribute('role', 'alert');
+  status.innerHTML = `<p class="form__err-title"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>Заявката не беше изпратена</p>
+    <p class="form__err-text">${FORM_ERR[reason] || FORM_ERR.server}</p>
+    <div class="form__err-act">
+      <a class="btn btn--primary btn--sm" href="${tel}" data-track="click_call" data-source="form-error"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>${SITE.phone}</a>
+      <a class="btn btn--viber btn--sm" href="${viber}" data-track="click_viber" data-source="form-error"><svg class="i" aria-hidden="true"><use href="#i-viber"/></svg>Viber</a>
+    </div>`;
+  status.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
+}
+function clearFormError(f, btn) {
+  const status = $('.form__status', f);
+  status.classList.remove('is-error', 'is-box');
+  status.setAttribute('role', 'status');
+  status.textContent = '';
+  if (btn.dataset.label) btn.textContent = btn.dataset.label;
 }
 
 function managerText(p) {

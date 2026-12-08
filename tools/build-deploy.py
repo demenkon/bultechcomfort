@@ -27,7 +27,7 @@ OUT = os.path.abspath(args.out) if args.out else os.path.join(os.path.dirname(RO
 ZIP = None if STAGING is not None else OUT + '.zip'
 V = time.strftime('%Y%m%d%H%M')
 
-TOP_FILES = ['index.html', '404.html', '.htaccess', 'robots.txt', 'sitemap.xml', 'favicon.ico', 'site.webmanifest']
+TOP_FILES = ['index.html', '404.html', 'blagodarim.html', '.htaccess', 'robots.txt', 'sitemap.xml', 'favicon.ico', 'site.webmanifest']
 SKIP_NAME = re.compile(r'(^\.DS_Store$|-source\.|\.md$|\.py$)', re.I)
 
 def keep(path):
@@ -63,7 +63,7 @@ for top in DIRS:
 
 # проверяем, что все картинки, на которые ссылаются страницы и CSS, есть в сборке
 missing = []
-for page in ['index.html', '404.html', 'assets/css/wire.css']:
+for page in ['index.html', '404.html', 'blagodarim.html', 'assets/css/wire.css']:
     text = open(os.path.join(OUT, page), encoding='utf-8').read()
     for ref in set(re.findall(r'(?:assets/|\.\./)(?:img|fonts)/[\w.\-]+', text)):
         rel = ref.replace('../', 'assets/')
@@ -86,6 +86,8 @@ sub_file('index.html', [(r'assets/css/wire\.css"', f'assets/css/wire.css?v={V}"'
                         (r'assets/js/main\.js"', f'assets/js/main.js?v={V}"')])
 sub_file('404.html', [(r'/assets/css/wire\.css"', f'/assets/css/wire.css?v={V}"'),
                       (r"/assets/js/cursor\.js'", f"/assets/js/cursor.js?v={V}'")])
+sub_file('blagodarim.html', [(r'assets/css/wire\.css"', f'assets/css/wire.css?v={V}"'),
+                             (r"assets/js/cursor\.js'", f"assets/js/cursor.js?v={V}'")])
 for js in os.listdir(os.path.join(OUT, 'assets/js')):
     p = os.path.join(OUT, 'assets/js', js)
     s = open(p, encoding='utf-8').read()
