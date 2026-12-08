@@ -271,7 +271,7 @@ table { font-variant-numeric: tabular-nums; }
 .hero__title { display: grid; gap: var(--s-4); }
 .hero__accent { font-size: var(--fs-h3); line-height: var(--lh-snug); font-weight: 600; color: var(--sky-200); letter-spacing: -0.01em; }
 .hero__sub { font-size: var(--fs-lead); line-height: 1.5; color: var(--on-dark-2); max-width: 50ch; margin-top: var(--s-6); }
-.hero__action { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4) var(--s-6); margin-top: var(--stack-action); }
+.hero__action { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-4); margin-top: var(--stack-action); }
 .hero__note { font-size: var(--fs-small); color: var(--on-dark-2); }
 .hero__note a { color: #fff; font-weight: 600; }
 
