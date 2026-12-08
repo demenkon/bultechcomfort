@@ -620,6 +620,13 @@ input[aria-invalid="true"] { border-color: #c0392b; }
 .reel--tt { cursor: auto; background: var(--navy-900); }
 .reel--tt::after { content: none; }
 .reel--tt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.reel--tt iframe:not([src]) { visibility: hidden; }
+.reel__gate { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-3); padding: var(--s-6) var(--s-5); text-align: center; color: #fff; }
+.reel__gate > .i { width: 40px; height: 40px; color: var(--sky-200); }
+.reel__gate-h { margin: 0; font-weight: 700; font-size: var(--fs-h4); line-height: 1.25; }
+.reel__gate-t { margin: 0 0 var(--s-2); font-size: var(--fs-small); line-height: 1.45; color: rgba(255,255,255,.78); }
+.reel__gate-link { font-size: var(--fs-small); color: var(--sky-200); text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .reel__gate-link:hover { color: #fff; } }
 .reels__progress { margin-top: var(--space-block); height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; max-width: 420px; }
 .reels__progress i { display: block; height: 100%; background: var(--navy); transform-origin: left; transform: scaleX(var(--p, .25)); transition: transform 200ms linear; }
 @media (max-width: 1023px) { .reels { grid-auto-columns: calc((100% - 2 * var(--gap-grid)) / 2.6); } .social__act { justify-self: start; } }

@@ -1,7 +1,7 @@
 import { SITE, SEASON_TEXT, calcConfig } from './config.js';
 import { compute, fmtBtu, fmtKw, fmtKw2 } from './calc.js';
 import { initCursor, cursorToTop } from './cursor.js';
-import { initConsent } from './cookies.js';
+import { initConsent, allowMarketing } from './cookies.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -414,6 +414,38 @@ reels.addEventListener('scroll', () => requestAnimationFrame(syncReels), { passi
 addEventListener('resize', syncReels);
 syncReels();
 // клики внутри плеера TikTok (iframe) не отслеживаются — это чужой домен
+
+/* TikTok: плеер грузится только с согласием на «Маркетинг».
+   Без согласия — заглушка со ссылкой на это видео в TikTok и кнопкой «Покажи видеата». */
+const ttGate = (src) => {
+  const id = (src.match(/player\/v1\/(\d+)/) || [])[1];
+  const href = id ? `${SITE.social.tiktok}/video/${id}` : SITE.social.tiktok;
+  const g = document.createElement('div');
+  g.className = 'reel__gate';
+  g.innerHTML = `<svg class="i" aria-hidden="true"><use href="#i-play"/></svg>
+    <p class="reel__gate-h">Видеото е в TikTok</p>
+    <p class="reel__gate-t">За да го гледате тук, разрешете бисквитките на TikTok.</p>
+    <button class="btn btn--primary btn--sm" type="button" data-tt-allow>Покажи видеата</button>
+    <a class="reel__gate-link" href="${href}" target="_blank" rel="noopener">Гледайте в TikTok</a>`;
+  return g;
+};
+function syncTikTok(allowed) {
+  $$('.reel--tt').forEach((box) => {
+    const f = box.querySelector('iframe[data-src]');
+    if (!f) return;
+    const gate = box.querySelector('.reel__gate');
+    if (allowed) {
+      if (gate) gate.remove();
+      if (!f.getAttribute('src')) f.setAttribute('src', f.dataset.src);
+    } else {
+      if (f.getAttribute('src')) { const c = f.cloneNode(); c.removeAttribute('src'); f.replaceWith(c); }
+      if (!gate) box.append(ttGate(f.dataset.src));
+    }
+  });
+}
+syncTikTok(!!(window.btcConsent && window.btcConsent.marketing));
+document.addEventListener('btc:consent', (e) => syncTikTok(!!e.detail.marketing));
+reels.addEventListener('click', (e) => { if (e.target.closest('[data-tt-allow]')) allowMarketing(); });
 
 /* ---------- формы ---------- */
 const BG_PHONE = /^(?:\+?359|0)?8[789]\d{7}$|^(?:\+?359|0)[2-9]\d{6,8}$/;

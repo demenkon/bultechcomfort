@@ -1,8 +1,10 @@
 /* Согласие на бисквитки (в духе Complianz): карточка слева внизу при первом визите,
    после выбора — маленький язычок «Бисквитки» у нижнего края, чтобы снова открыть настройки.
    Категории: необходимые (всегда), статистика, маркетинг. Выбор хранится 12 месяцев.
-   Наружу: window.btcConsent = { stats, marketing }, событие 'btc:consent', Google Consent Mode v2. */
+   Наружу: window.btcConsent = { stats, marketing }, событие 'btc:consent', Google Consent Mode v2,
+   allowMarketing() — для кнопки «Покажи видеата» у роликов TikTok. */
 const KEY = 'btc-consent';
+let decideRef = null;
 const TTL = 365 * 24 * 60 * 60 * 1000;
 
 function read() {
@@ -55,6 +57,7 @@ export function initConsent() {
     apply(c);
     close();
   };
+  decideRef = decide;
 
   box.querySelector('[data-cc-accept]').addEventListener('click', () => decide(true, true));
   box.querySelector('[data-cc-reject]').addEventListener('click', () => decide(false, false));
@@ -74,4 +77,10 @@ export function initConsent() {
     if (document.documentElement.classList.contains('is-ready')) show();
     else new MutationObserver((m, o) => { if (document.documentElement.classList.contains('is-ready')) { o.disconnect(); show(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   }
+}
+
+/* Разрешить «Маркетинг» (кнопка «Покажи видеата» у роликов TikTok); статистика остаётся как была. */
+export function allowMarketing() {
+  const c = read();
+  if (decideRef) decideRef(!!(c && c.stats), true);
 }

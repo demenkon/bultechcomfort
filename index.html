@@ -569,15 +569,16 @@
           </div>
         </div>
       </header>
-      <!-- Видео из TikTok: официальный плеер TikTok, видео остаются на TikTok. Чтобы заменить — поменяйте ID в ссылке (цифры из адреса видео).
-           loading="lazy": плееры грузятся, только когда секция близко к экрану, — не влияют на первую загрузку и PageSpeed. -->
+      <!-- Видео из TikTok: официальный плеер TikTok, видео остаются на TikTok. Чтобы заменить — поменяйте ID в ссылке data-src (цифры из адреса видео).
+           Плееры грузятся только после согласия на бисквитки «Маркетинг» (cookies.js → main.js), и только когда секция близко к экрану (loading="lazy").
+           Без согласия вместо плеера — ссылка на это видео в TikTok и кнопка «Покажи видеата». -->
       <ul class="reels" data-reels>
-        <li><div class="reel reel--tt"><iframe src="https://www.tiktok.com/player/v1/7705336519191547158?music_info=0&amp;description=0&amp;rel=0&amp;controls=1&amp;progress_bar=1&amp;play_button=1&amp;volume_control=1&amp;fullscreen_button=1&amp;timestamp=0&amp;native_context_menu=0&amp;closed_caption=0" title="TikTok видео 1 — BulTechComfort" loading="lazy" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></li>
-        <li><div class="reel reel--tt"><iframe src="https://www.tiktok.com/player/v1/7693822958610943254?music_info=0&amp;description=0&amp;rel=0&amp;controls=1&amp;progress_bar=1&amp;play_button=1&amp;volume_control=1&amp;fullscreen_button=1&amp;timestamp=0&amp;native_context_menu=0&amp;closed_caption=0" title="TikTok видео 2 — BulTechComfort" loading="lazy" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></li>
-        <li><div class="reel reel--tt"><iframe src="https://www.tiktok.com/player/v1/7701454189620219158?music_info=0&amp;description=0&amp;rel=0&amp;controls=1&amp;progress_bar=1&amp;play_button=1&amp;volume_control=1&amp;fullscreen_button=1&amp;timestamp=0&amp;native_context_menu=0&amp;closed_caption=0" title="TikTok видео 3 — BulTechComfort" loading="lazy" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></li>
-        <li><div class="reel reel--tt"><iframe src="https://www.tiktok.com/player/v1/7692138227536301334?music_info=0&amp;description=0&amp;rel=0&amp;controls=1&amp;progress_bar=1&amp;play_button=1&amp;volume_control=1&amp;fullscreen_button=1&amp;timestamp=0&amp;native_context_menu=0&amp;closed_caption=0" title="TikTok видео 4 — BulTechComfort" loading="lazy" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></li>
-        <li><div class="reel reel--tt"><iframe src="https://www.tiktok.com/player/v1/7670175010094320918?music_info=0&amp;description=0&amp;rel=0&amp;controls=1&amp;progress_bar=1&amp;play_button=1&amp;volume_control=1&amp;fullscreen_button=1&amp;timestamp=0&amp;native_context_menu=0&amp;closed_caption=0" title="TikTok видео 5 — BulTechComfort" loading="lazy" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></li>
-        <li><div class="reel reel--tt"><iframe src="https://www.tiktok.com/player/v1/7702865493077626134?music_info=0&amp;description=0&amp;rel=0&amp;controls=1&amp;progress_bar=1&amp;play_button=1&amp;volume_control=1&amp;fullscreen_button=1&amp;timestamp=0&amp;native_context_menu=0&amp;closed_caption=0" title="TikTok видео 6 — BulTechComfort" loading="lazy" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></li>
+        <li><div class="reel reel--tt"><iframe data-src="https://www.tiktok.com/player/v1/7705336519191547158?music_info=0&amp;description=0&amp;rel=0&amp;controls=1&amp;progress_bar=1&amp;play_button=1&amp;volume_control=1&amp;fullscreen_button=1&amp;timestamp=0&amp;native_context_menu=0&amp;closed_caption=0" title="TikTok видео 1 — BulTechComfort" loading="lazy" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></li>
+        <li><div class="reel reel--tt"><iframe data-src="https://www.tiktok.com/player/v1/7693822958610943254?music_info=0&amp;description=0&amp;rel=0&amp;controls=1&amp;progress_bar=1&amp;play_button=1&amp;volume_control=1&amp;fullscreen_button=1&amp;timestamp=0&amp;native_context_menu=0&amp;closed_caption=0" title="TikTok видео 2 — BulTechComfort" loading="lazy" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></li>
+        <li><div class="reel reel--tt"><iframe data-src="https://www.tiktok.com/player/v1/7701454189620219158?music_info=0&amp;description=0&amp;rel=0&amp;controls=1&amp;progress_bar=1&amp;play_button=1&amp;volume_control=1&amp;fullscreen_button=1&amp;timestamp=0&amp;native_context_menu=0&amp;closed_caption=0" title="TikTok видео 3 — BulTechComfort" loading="lazy" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></li>
+        <li><div class="reel reel--tt"><iframe data-src="https://www.tiktok.com/player/v1/7692138227536301334?music_info=0&amp;description=0&amp;rel=0&amp;controls=1&amp;progress_bar=1&amp;play_button=1&amp;volume_control=1&amp;fullscreen_button=1&amp;timestamp=0&amp;native_context_menu=0&amp;closed_caption=0" title="TikTok видео 4 — BulTechComfort" loading="lazy" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></li>
+        <li><div class="reel reel--tt"><iframe data-src="https://www.tiktok.com/player/v1/7670175010094320918?music_info=0&amp;description=0&amp;rel=0&amp;controls=1&amp;progress_bar=1&amp;play_button=1&amp;volume_control=1&amp;fullscreen_button=1&amp;timestamp=0&amp;native_context_menu=0&amp;closed_caption=0" title="TikTok видео 5 — BulTechComfort" loading="lazy" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></li>
+        <li><div class="reel reel--tt"><iframe data-src="https://www.tiktok.com/player/v1/7702865493077626134?music_info=0&amp;description=0&amp;rel=0&amp;controls=1&amp;progress_bar=1&amp;play_button=1&amp;volume_control=1&amp;fullscreen_button=1&amp;timestamp=0&amp;native_context_menu=0&amp;closed_caption=0" title="TikTok видео 6 — BulTechComfort" loading="lazy" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></li>
       </ul>
       <div class="reels__progress" aria-hidden="true"><i data-reels-bar></i></div>
     </section>
@@ -710,11 +711,11 @@
   <div class="cc" data-cc>
     <div class="cc__card" role="dialog" aria-labelledby="cc-h" aria-describedby="cc-d" hidden data-cc-card>
       <div class="cc__top"><span class="cc__ico"><svg class="i" aria-hidden="true"><use href="#i-cookie"/></svg></span><p class="cc__h" id="cc-h">Бисквитки</p></div>
-      <p id="cc-d">Използваме само необходимите технологии, за да работи сайтът. С ваше съгласие ще използваме и бисквитки за статистика и маркетинг. Можете да промените избора си по всяко време. <a href="#poveritelnost" data-pp="cookies">Научете повече</a></p>
+      <p id="cc-d">Използваме само необходимите технологии, за да работи сайтът. С ваше съгласие ще използваме и бисквитки за статистика и маркетинг, както и видеата от TikTok. Можете да промените избора си по всяко време. <a href="#poveritelnost" data-pp="cookies">Научете повече</a></p>
       <div class="cc__prefs" hidden data-cc-prefs>
         <label class="cc__opt"><span><b>Необходими</b><small>Нужни, за да работи сайтът. Винаги включени.</small></span><input type="checkbox" role="switch" checked disabled aria-label="Необходими — винаги включени"></label>
         <label class="cc__opt"><span><b>Статистика</b><small>Обобщена статистика за посещенията, за да подобряваме сайта.</small></span><input type="checkbox" role="switch" data-cc-cat="stats"></label>
-        <label class="cc__opt"><span><b>Маркетинг</b><small>Реклама и измерване на кампании (напр. Google, Meta, TikTok).</small></span><input type="checkbox" role="switch" data-cc-cat="marketing"></label>
+        <label class="cc__opt"><span><b>Маркетинг</b><small>Видеата от TikTok на сайта, реклама и измерване на кампании (напр. Google, Meta, TikTok).</small></span><input type="checkbox" role="switch" data-cc-cat="marketing"></label>
       </div>
       <div class="cc__act">
         <button class="btn btn--primary btn--sm" type="button" data-cc-accept>Приемам всички</button>
@@ -785,22 +786,22 @@
       <p>Когато ни пишете във Viber, съобщенията минават и през Viber Media S.à r.l. (Люксембург), съгласно неговата политика за поверителност.</p>
 
       <h3>7. Външно съдържание и трансфер извън ЕС</h3>
-      <p>За да работи сайтът, браузърът ви зарежда част от съдържанието директно от външни доставчици и им изпраща IP адреса ви:</p>
+      <p>Част от съдържанието се зарежда директно от външни доставчици, които получават IP адреса ви:</p>
       <ul>
-        <li><b>TikTok</b> (TikTok Technology Limited, Ирландия) — видеата в секция „Вижте как работим“. Плеърът на TikTok се зарежда, едва когато стигнете до тази секция.</li>
+        <li><b>TikTok</b> (TikTok Technology Limited, Ирландия) — видеата в секция „Вижте как работим“. Плеърът на TikTok се зарежда само ако сте разрешили бисквитките за маркетинг (бутон „Приемам всички“, бутон „Покажи видеата“ или в настройките) и едва когато стигнете до тази секция. Ако не сте разрешили, вместо видеата виждате връзки към тях в TikTok и към TikTok не се изпраща нищо.</li>
       </ul>
-      <p>Този доставчик може да предават данни извън Европейското икономическо пространство. Това става въз основа на решение на Европейската комисия за адекватно ниво на защита (включително Рамката за защита на данните ЕС–САЩ) или на стандартни договорни клаузи, одобрени от Комисията.</p>
+      <p>Този доставчик може да предава данни извън Европейското икономическо пространство. Това става въз основа на решение на Европейската комисия за адекватно ниво на защита (включително Рамката за защита на данните ЕС–САЩ) или на стандартни договорни клаузи, одобрени от Комисията.</p>
 
       <h3 id="pp-cookies">8. Бисквитки и локално съхранение</h3>
       <p>Бисквитките (cookies) и локалното съхранение са малки файлове и записи, които сайтът оставя в браузъра ви. Използваме ги по категории. Решението за всяка категория е ваше, освен за необходимите.</p>
       <ul>
         <li><b>Необходими — винаги включени.</b> Без тях сайтът не работи правилно, затова за тях не се изисква съгласие (чл. 4а от Закона за електронните съобщения). Това са: записът на вашия избор за бисквитките (в localStorage, пази се 12 месеца); дали вече сте видели началната анимация и отговорите ви в калкулатора (в sessionStorage, изтриват се при затваряне на раздела). Тези данни остават само на устройството ви и не се изпращат на нас.</li>
         <li><b>Статистика — само с ваше съгласие.</b> Обобщена статистика за посещенията (например Google Analytics), за да разберем кои страници са полезни и да подобряваме сайта.</li>
-        <li><b>Маркетинг — само с ваше съгласие.</b> Измерване на рекламни кампании и реклама в Google, Meta (Facebook, Instagram) и TikTok.</li>
+        <li><b>Маркетинг — само с ваше съгласие.</b> Вградените видеа от TikTok, измерване на рекламни кампании и реклама в Google, Meta (Facebook, Instagram) и TikTok.</li>
       </ul>
-      <p>Към момента сайтът <b>не използва</b> инструменти за статистика и маркетинг. Ако ги добавим, те ще се включват само след като дадете съгласие в банера, и ще посочим в тази политика кои са, кой ги предоставя и колко дълго се пазят.</p>
+      <p>Към момента сайтът <b>не използва</b> инструменти за статистика и реклама: в категорията „Маркетинг“ засега са само видеата от TikTok. Ако добавим такива инструменти, те ще се включват само след като дадете съгласие в банера, и ще посочим в тази политика кои са, кой ги предоставя и колко дълго се пазят.</p>
       <p><b>Как да промените избора си:</b> натиснете „Бисквитки“ в долния ляв ъгъл на сайта и изберете отново. Отказът и оттеглянето на съгласието са толкова лесни, колкото и даването му. Ако откажете, сайтът работи напълно. Избора ви пазим 12 месеца, след което ще ви попитаме отново.</p>
-      <p>Вграденият плеър на TikTok в секция „Вижте как работим“ може да постави свои бисквитки. TikTok сам ви иска съгласие за тях в плеъра. Можете също по всяко време да изтриете бисквитките и данните на сайтовете от настройките на браузъра си.</p>
+      <p>Ако разрешите маркетинга, вграденият плеър на TikTok в секция „Вижте как работим“ може да постави свои бисквитки съгласно политиката за поверителност на TikTok. Ако после оттеглите съгласието, видеата спират да се зареждат; вече поставените от TikTok бисквитки можете да изтриете от настройките на браузъра си.</p>
 
       <h3>9. Вашите права</h3>
       <p>По всяко време имате право:</p>
