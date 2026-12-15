@@ -232,7 +232,9 @@ function answer(name, value) {
   setTimeout(() => (next < 3 ? showStep(next) : showResult()), 200);
 }
 
-form.addEventListener('change', (e) => {
+// click, а не change: change не срабатывает на уже отмеченном варианте,
+// и после «Променете отговорите» повтор того же ответа не вёл дальше
+form.addEventListener('click', (e) => {
   const t = e.target;
   if (t.type === 'radio' && order.includes(t.name)) answer(t.name, t.value);
 });
