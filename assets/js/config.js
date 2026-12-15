@@ -35,16 +35,8 @@ export const SEASON_TEXT = {
 
 // Подбор: коэффициенты, классы, бюджеты (ТЗ 4.2–4.4)
 export const calcConfig = {
-  h: 2.6,              // высота потолка по умолчанию, м
-  hHigh: 3.0,          // «Висок таван»
-  people: 0.2,         // 2 человека × 0,1 kW
-  appliances: 0.2,     // техника, kW
-  dT: 33,              // 21 − (−12)
-  tolerance: 0.95,     // класс ≥ 0,95 × Q
-  maxSingle: 7.4,      // выше — 2 тела или канальная
-  kwPerKbtu: 0.293,
-  mode: 'both',        // 'both' | 'cool'
-
+  // Подбор только по площади: класс — первый, у которого площадь комнаты ≤ maxS.
+  // Больше последнего maxS — «2 тела или канальная, нужен оглед».
   rooms: [
     { id: 'xs', label: 'Малка спалня', hint: '~12 м²', S: 12 },
     { id: 'm',  label: 'Средна стая',  hint: '~20 м²', S: 20 },
@@ -52,30 +44,30 @@ export const calcConfig = {
     { id: 'xl', label: 'Много голяма', hint: '~45 м²', S: 45 },
   ],
   sun: [
-    { id: 'low',  label: 'Почти не',              q: 30 },
-    { id: 'part', label: 'Само сутрин или вечер', q: 35 },
-    { id: 'all',  label: 'Цял ден',               q: 40 },
-    { id: 'na',   label: 'Не знам',               q: 35 },
+    { id: 'low',  label: 'Почти не' },
+    { id: 'part', label: 'Само сутрин или вечер' },
+    { id: 'all',  label: 'Цял ден' },
+    { id: 'na',   label: 'Не знам' },
   ],
   building: [
-    { id: 'new', label: 'Нова сграда',                          Kiz: 0.9, G: 0.6 },
-    { id: 'ins', label: 'Стара, но с изолация',                 Kiz: 1.0, G: 0.9 },
-    { id: 'old', label: 'Стара панелка или тухла без изолация', Kiz: 1.1, G: 1.4 },
-    { id: 'na',  label: 'Не знам',                              Kiz: 1.0, G: 0.9 },
+    { id: 'new', label: 'Нова сграда' },
+    { id: 'ins', label: 'Стара, но с изолация' },
+    { id: 'old', label: 'Стара панелка или тухла без изолация' },
+    { id: 'na',  label: 'Не знам' },
   ],
   extras: [
-    { id: 'corner',  label: 'Стаята е на ъгъл',     Kst: 1.1 },
-    { id: 'top',     label: 'Последен етаж',        Ket: 1.15 },
-    { id: 'windows', label: 'Много големи прозорци', Qglass: 0.3, Kglass: 1.2 },
-    { id: 'kitchen', label: 'Това е кухня',          Qkitchen: 1.0 },
-    { id: 'ceiling', label: 'Висок таван',           h: 3.0 },
+    { id: 'corner',  label: 'Стаята е на ъгъл' },
+    { id: 'top',     label: 'Последен етаж' },
+    { id: 'windows', label: 'Много големи прозорци' },
+    { id: 'kitchen', label: 'Това е кухня' },
+    { id: 'ceiling', label: 'Висок таван' },
   ],
   classes: [
-    { btu: 7000,  kw: 2.0 },
-    { btu: 9000,  kw: 2.5 },
-    { btu: 12000, kw: 3.5 },
-    { btu: 18000, kw: 5.0 },
-    { btu: 24000, kw: 7.0 },
+    { btu: 7000,  kw: 2.0, maxS: 12 },  // до 12 м²
+    { btu: 9000,  kw: 2.5, maxS: 25 },  // до 25 м²
+    { btu: 12000, kw: 3.5, maxS: 40 },  // до 40 м²
+    { btu: 18000, kw: 5.0, maxS: 55 },  // до 55 м²
+    { btu: 24000, kw: 7.0, maxS: 75 },  // до 75 м²
   ],
   budgets: [
     { id: 'b1', label: 'До 500 €' },

@@ -288,12 +288,10 @@ function render() {
   if (r.cls) {
     animateBtu(r.cls.btu);
     $('[data-kw]').textContent = fmtKw(r.cls.kw);
-    $('[data-heat]').textContent = fmtKw(Math.ceil(r.qHeat * 10) / 10);
-    $('[data-heat-line]').hidden = calcConfig.mode === 'cool';
   }
   const lit = Math.min(rays.length, 3 + r.classIndex + (r.tooBig ? 1 : 0));
   rays.forEach((p, i) => p.classList.toggle('is-lit', i < lit));
-  track('calc_done', { btu: r.cls?.btu ?? 'oversize', qCool: r.qCool, qHeat: r.qHeat });
+  track('calc_done', { btu: r.cls?.btu ?? 'oversize', sqm: state.S });
   persist();
 }
 
@@ -302,7 +300,7 @@ function roomSummary(st, r) {
   const bld = calcConfig.building.find((x) => x.id === st.building).label;
   const ex = st.extras.map((id) => calcConfig.extras.find((x) => x.id === id).label).join(', ');
   const res = r.tooBig ? '2 тела или канална система — оглед' : `${fmtBtu(r.cls.btu)} BTU (${fmtKw(r.cls.kw)} kW)`;
-  return { text: `${st.S} м² · Слънце: ${sun} · ${bld}${ex ? ' · ' + ex : ''}`, result: `охл. ${fmtKw2(r.qCool)} kW · отопл. ${fmtKw2(r.qHeat)} kW → ${res}`, short: res };
+  return { text: `${st.S} м² · Слънце: ${sun} · ${bld}${ex ? ' · ' + ex : ''}`, result: `по площ ${st.S} м² → ${res}`, short: res };
 }
 
 $('[data-add-room]').addEventListener('click', () => {
